@@ -1,0 +1,48 @@
+pip install python-telegram-bot
+
+from telegram import Update  
+from telegram.ext import Updater, CommandHandler, CallbackContext  
+  
+ 
+TOKEN = ''  
+  
+
+nature_info = {  
+    'лес': 'Леса очищают воздух и являются домом для множества животных.',  
+    'вода': 'Чистая вода необходима для жизни всех живых существ.',  
+    'животные': 'Каждый вид животных важен для экосистемы.',  
+    'мусор': 'Сортировка мусора помогает сохранить природу чистой.',  
+    'энергия': 'Экономия энергии снижает нагрузку на окружающую среду.'  
+}  
+  
+def start(update: Update, context: CallbackContext):  
+    update.message.reply_text(  
+        "Привет! Я бот-эколог. Я расскажу тебе о важности защиты природы.\n"  
+        "Доступные команды: /лес, /вода, /животные, /мусор, /энергия"  
+    )  
+  
+def send_nature_info(command):  
+    def handler(update: Update, context: CallbackContext):  
+        topic = command[1:]  
+        if topic in nature_info:  
+            update.message.reply_text(nature_info[topic])  
+        else:  
+            update.message.reply_text("Такой темы нет в базе данных.")  
+    return handler  
+  
+def main():  
+    updater = Updater(TOKEN, use_context=True)  
+    dp = updater.dispatcher  
+  
+      
+    dp.add_handler(CommandHandler("start", start))  
+    for topic in nature_info.keys():  
+        dp.add_handler(CommandHandler(topic, send_nature_info('/' + topic)))  
+  
+    updater.start_polling()  
+    updater.idle()  
+  
+if __name__ == '__main__':  
+    main()
+
+    python bot.py
